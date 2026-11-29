@@ -69,6 +69,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home => 'الرئيسية';
 
   @override
+  String get more => 'المزيد';
+
+  @override
   String get qiblaCompass => 'بوصلة القبلة';
 
   @override
@@ -115,7 +118,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String timeRemainingHours(Object hours, Object minutes) {
-    return '⏳ متبقي $hours س $minutes د';
+    return 'متبقي $hours س $minutes د';
+  }
+
+  @override
+  String minutesLeft(Object minutes) {
+    return 'متبقي $minutes د';
   }
 
   @override

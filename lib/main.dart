@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,7 +20,16 @@ import 'screens/multi_city_prayer_times_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+  // SIL OFL: pakete eklenen yazı tiplerinin lisansı uygulamayla birlikte gösterilmeli
+  LicenseRegistry.addLicense(() async* {
+    for (final (font, file) in const [
+      ('Fraunces', 'fonts/OFL-Fraunces.txt'),
+      ('Source Sans 3', 'fonts/OFL-SourceSans3.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([font], await rootBundle.loadString(file));
+    }
+  });
+
   try {
     await NotificationService.initialize();
     

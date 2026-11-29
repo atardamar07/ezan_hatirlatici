@@ -69,6 +69,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get home => 'Ana Sayfa';
 
   @override
+  String get more => 'Daha fazla';
+
+  @override
   String get qiblaCompass => 'Kıble Pusulası';
 
   @override
@@ -115,7 +118,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String timeRemainingHours(Object hours, Object minutes) {
-    return '⏳ $hours sa $minutes dk kaldı';
+    return '$hours sa $minutes dk kaldı';
+  }
+
+  @override
+  String minutesLeft(Object minutes) {
+    return '$minutes dk kaldı';
   }
 
   @override

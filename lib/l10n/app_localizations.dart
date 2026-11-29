@@ -209,6 +209,12 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
   /// No description provided for @qiblaCompass.
   ///
   /// In en, this message translates to:
@@ -302,8 +308,14 @@ abstract class AppLocalizations {
   /// No description provided for @timeRemainingHours.
   ///
   /// In en, this message translates to:
-  /// **'⏳ {hours}h {minutes}m left'**
+  /// **'{hours}h {minutes}m left'**
   String timeRemainingHours(Object hours, Object minutes);
+
+  /// No description provided for @minutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m left'**
+  String minutesLeft(Object minutes);
 
   /// No description provided for @timeRemainingMinutes.
   ///

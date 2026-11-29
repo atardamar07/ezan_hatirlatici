@@ -69,6 +69,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home => 'Home';
 
   @override
+  String get more => 'More';
+
+  @override
   String get qiblaCompass => 'Qibla Compass';
 
   @override
@@ -115,7 +118,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String timeRemainingHours(Object hours, Object minutes) {
-    return '⏳ ${hours}h ${minutes}m left';
+    return '${hours}h ${minutes}m left';
+  }
+
+  @override
+  String minutesLeft(Object minutes) {
+    return '${minutes}m left';
   }
 
   @override
