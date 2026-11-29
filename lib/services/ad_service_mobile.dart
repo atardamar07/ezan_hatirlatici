@@ -18,7 +18,6 @@ class AdServicePlatform implements AdServiceBase {
   RewardedAd? _rewarded;
   bool _isInterstitialShowing = false;
   bool _initialized = false;
-  bool _canLoadAds = true;
   bool _isLoadingInterstitial = false;
   bool _isLoadingRewarded = false;
   // Debug derlemede ve iOS'ta (iOS için birim yok) Google'ın test reklamları
@@ -38,17 +37,19 @@ class AdServicePlatform implements AdServiceBase {
 
   Future<void>? _initFuture;
 
-  /// Tekil servis: ana sayfa yeniden kurulsa da onay + SDK başlatma bir kez yapılır
+  /// Tekil servis: ana sayfa yeniden kurulsa da onay + SDK başlatma bir kez yapılır.
+  /// Başarısız biterse (ör. internetsiz açılış) sonraki çağrı yeniden dener.
   @override
   Future<void> initialize({bool loadAds = true}) =>
-      _initFuture ??= _initialize(loadAds);
+      _initFuture ??= _initialize(loadAds).whenComplete(() {
+        if (!_initialized) _initFuture = null;
+      });
 
   Future<void> _initialize(bool loadAds) async {
     // AB/İngiltere'de (GDPR) Google onaylı onay formu zorunlu; onay yoksa reklam istenmez
     await _gatherConsent();
     if (!await ConsentInformation.instance.canRequestAds()) {
       debugPrint('Ads disabled: consent not given');
-      _canLoadAds = false;
       return;
     }
 
@@ -66,7 +67,6 @@ class AdServicePlatform implements AdServiceBase {
     } catch (e, stack) {
       debugPrint('AdMob initialization failed: $e\n$stack');
       _initialized = false;
-      _canLoadAds = false;
       return;
     }
 
@@ -77,7 +77,7 @@ class AdServicePlatform implements AdServiceBase {
   }
 
   void _loadRewardedAd() {
-    if (!_initialized || !_canLoadAds || _isLoadingRewarded || _rewarded != null) return;
+    if (!_initialized || _isLoadingRewarded || _rewarded != null) return;
     _isLoadingRewarded = true;
     RewardedAd.load(
       adUnitId: _rewardedAdUnitId,
@@ -99,7 +99,8 @@ class AdServicePlatform implements AdServiceBase {
   Future<bool?> showRewardedAd() async {
     final ad = _rewarded;
     if (ad == null) {
-      _loadRewardedAd();
+      // İnternetsiz açılışta başlatma kaçtıysa önce onu yeniden dener
+      unawaited(initialize().then((_) => _loadRewardedAd()));
       return null;
     }
     _rewarded = null;
@@ -124,7 +125,7 @@ class AdServicePlatform implements AdServiceBase {
 
   @override
   Future<void> loadInterstitialAd() async {
-    if (!_canLoadAds || _isLoadingInterstitial) return;
+    if (!_initialized || _isLoadingInterstitial) return;
 
     _isLoadingInterstitial = true;
     await InterstitialAd.load(
@@ -179,6 +180,8 @@ class AdServicePlatform implements AdServiceBase {
     if (AdFree.isActive(prefs, DateTime.now()) ||
         _isInterstitialShowing ||
         _interstitial == null) {
+      // İnternetsiz açılışta kaçan başlatmayı yeniden dener; reklam sonraki dönüşte hazır olur
+      if (!_initialized) unawaited(initialize());
       return false;
     }
 
@@ -238,7 +241,7 @@ class AdServicePlatform implements AdServiceBase {
 
   void _retryLoadInterstitial() {
     Future.delayed(_retryDelay, () {
-      if (_isInterstitialShowing || !_canLoadAds) return;
+      if (_isInterstitialShowing || !_initialized) return;
       loadInterstitialAd();
     });
   }

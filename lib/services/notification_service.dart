@@ -8,10 +8,11 @@ class NotificationService {
   static final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
-  static const _androidChannelId = 'prayer_channel_id_v2';
-  static const _androidChannelName = 'Namaz Bildirimleri';
-  static const _androidChannelDescription =
-      'Namaz vakitleri ve hatırlatıcıları';
+  /// Ezan kanalı (kimlik, ad, açıklama, raw ses). Sabah ezanı ("es-salâtu hayrun mine'n-nevm")
+  /// yalnızca sabah/imsakta çalar; v2 eski tek kanaldı ve sesi zaten sabah ezanıydı.
+  static (String, String, String, String) _adhanChannel(bool fajr) => fajr
+      ? ('prayer_channel_id_v2', 'Sabah Ezanı', 'Sabah ve imsak vakitlerinde sabah ezanı', 'ezan')
+      : ('prayer_channel_id_v3', 'Namaz Bildirimleri', 'Öğle, ikindi, akşam ve yatsı ezanı', 'ezan_vakit');
 
   // Android 8+ sesi bildirim değil kanal belirler: ön uyarı normal sesle çalsın diye ayrı kanal
   static const _reminderChannelId = 'prayer_reminder_channel_v1';
@@ -51,24 +52,25 @@ class NotificationService {
             AndroidFlutterLocalNotificationsPlugin>();
 
     if (androidPlugin != null) {
-      const androidChannel = AndroidNotificationChannel(
-        _androidChannelId,
-        _androidChannelName,
-        description: _androidChannelDescription,
-        importance: Importance.max,
-        playSound: true,
-        sound: RawResourceAndroidNotificationSound('ezan'),
-        enableVibration: true,
-      );
-
-      await androidPlugin.createNotificationChannel(androidChannel);
+      for (final fajr in [true, false]) {
+        final (id, name, description, sound) = _adhanChannel(fajr);
+        await androidPlugin.createNotificationChannel(AndroidNotificationChannel(
+          id,
+          name,
+          description: description,
+          importance: Importance.max,
+          playSound: true,
+          sound: RawResourceAndroidNotificationSound(sound),
+          enableVibration: true,
+        ));
+      }
       await androidPlugin.createNotificationChannel(const AndroidNotificationChannel(
         _reminderChannelId,
         _reminderChannelName,
         description: _reminderChannelDescription,
         importance: Importance.high,
       ));
-      debugPrint('📢 Notification channels created: $_androidChannelId, $_reminderChannelId');
+      debugPrint('📢 Notification channels created');
     }
   }
 
@@ -110,6 +112,7 @@ class NotificationService {
     required String body,
     required DateTime scheduledTime,
     bool adhan = true, // false: vakitten önceki hatırlatma, normal bildirim sesi
+    bool fajr = false, // true: sabah ezanı (sabah ve imsak)
   }) async {
     if (kIsWeb) {
       debugPrint('Web scheduled notification: $title - $body at $scheduledTime');
@@ -121,7 +124,7 @@ class NotificationService {
 
     debugPrint('🔔 Scheduling for: $tzScheduledTime (Local: ${tz.local.name})');
 
-    final details = _buildNotificationDetails(adhan: adhan);
+    final details = _buildNotificationDetails(adhan: adhan, fajr: fajr);
 
     // Android 14+ kesin alarm iznini varsayılan olarak vermiyor; izin yoksa
     // exact mod hata fırlatır ve hiç bildirim kurulmaz. O durumda esnek alarma düş.
@@ -173,7 +176,7 @@ class NotificationService {
     );
   }
 
-  static NotificationDetails _buildNotificationDetails({bool adhan = true}) {
+  static NotificationDetails _buildNotificationDetails({bool adhan = true, bool fajr = false}) {
     if (!adhan) {
       return const NotificationDetails(
         android: AndroidNotificationDetails(
@@ -192,16 +195,17 @@ class NotificationService {
       );
     }
 
-    const androidDetails = AndroidNotificationDetails(
-      _androidChannelId,
-      _androidChannelName,
-      channelDescription: _androidChannelDescription,
+    final (id, name, description, sound) = _adhanChannel(fajr);
+    final androidDetails = AndroidNotificationDetails(
+      id,
+      name,
+      channelDescription: description,
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
       enableVibration: true,
       icon: '@mipmap/ic_launcher',
-      sound: RawResourceAndroidNotificationSound('ezan'),
+      sound: RawResourceAndroidNotificationSound(sound),
       audioAttributesUsage: AudioAttributesUsage.notification,
     );
 
@@ -212,7 +216,7 @@ class NotificationService {
       sound: 'ezan.mp3',
     );
 
-    return const NotificationDetails(
+    return NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );

@@ -110,6 +110,7 @@ class NotificationScheduler {
         body: n.body,
         scheduledTime: n.time,
         adhan: n.adhan,
+        fajr: n.fajr,
       );
     }
     _lastSignature = signature;
@@ -154,7 +155,8 @@ class NotificationScheduler {
 /// Kurulacak bildirimler (saat sırasına göre). Ağdan ve eklentiden bağımsız; testte doğrudan çağrılır.
 /// [days]: gün (yerel gece yarısı) → API vakitleri; [enabled]: Ayarlar ekranındaki vakit anahtarları.
 /// `adhan`: vakit girince ezan sesi, ön uyarıda normal bildirim sesi.
-List<({DateTime time, String title, String body, bool adhan})> planNotifications({
+/// `fajr`: sabah ve imsakta sabah ezanı, diğer vakitlerde vakit ezanı.
+List<({DateTime time, String title, String body, bool adhan, bool fajr})> planNotifications({
   required Map<DateTime, Map<String, dynamic>> days,
   required Map<String, bool> enabled,
   required int minutesBefore,
@@ -170,10 +172,10 @@ List<({DateTime time, String title, String body, bool adhan})> planNotifications
     'yatsi': ('Isha', loc.isha),
   };
 
-  final plan = <({DateTime time, String title, String body, bool adhan})>[];
-  void add(DateTime? time, String title, String body, {bool adhan = true}) {
+  final plan = <({DateTime time, String title, String body, bool adhan, bool fajr})>[];
+  void add(DateTime? time, String title, String body, {bool adhan = true, bool fajr = false}) {
     if (time != null && time.isAfter(now)) {
-      plan.add((time: time, title: title, body: body, adhan: adhan));
+      plan.add((time: time, title: title, body: body, adhan: adhan, fajr: fajr));
     }
   }
 
@@ -184,6 +186,7 @@ List<({DateTime time, String title, String body, bool adhan})> planNotifications
         _parseTime(timings['Sunrise'], day)?.subtract(const Duration(hours: 1)),
         loc.prayerNotificationTitle,
         loc.prayerNotificationBody(loc.sabah),
+        fajr: true,
       );
     }
 
@@ -200,7 +203,9 @@ List<({DateTime time, String title, String body, bool adhan})> planNotifications
           adhan: false,
         );
       }
-      add(time, loc.prayerNotificationTitle, loc.prayerNotificationBody(name));
+      // İmsak sabah namazı vaktinin girişi: sabah ezanı okunur
+      add(time, loc.prayerNotificationTitle, loc.prayerNotificationBody(name),
+          fajr: entry.key == 'imsak');
     }
   }
 

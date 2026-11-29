@@ -44,9 +44,11 @@ void main() {
     expect(plan.first.adhan, isFalse, reason: 'ön uyarı normal bildirim sesiyle çalmalı');
     expect(plan[1].body, 'Öğle vakti geldi. Haydi namaza!');
     expect(plan[1].adhan, isTrue, reason: 'vakit girince ezan okunmalı');
+    expect(plan[1].fajr, isFalse, reason: 'öğlede sabah ezanı çalmamalı');
     // Yarının ilki: güneşten 1 saat önce "Sabah"
     expect(plan[8].time, DateTime(2026, 3, 11, 6, 0));
     expect(plan[8].body, 'Sabah vakti geldi. Haydi namaza!');
+    expect(plan[8].fajr, isTrue, reason: 'sabahta sabah ezanı okunmalı');
     expect(plan.any((n) => n.time.hour == 0 || n.time.hour == 18 && n.time.minute == 40), isFalse);
   });
 
@@ -61,5 +63,7 @@ void main() {
 
     expect(plan.map((n) => '${n.time.hour}:${n.time.minute}'),
         ['5:30', '6:0', '13:0', '16:0', '20:15']);
+    expect(plan.where((n) => n.fajr).map((n) => '${n.time.hour}:${n.time.minute}'),
+        ['5:30', '6:0'], reason: 'sabah ezanı yalnızca imsak ve sabahta');
   });
 }
