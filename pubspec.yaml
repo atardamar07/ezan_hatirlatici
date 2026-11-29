@@ -1,7 +1,7 @@
 name: ezan_hatirlatici
 description: "Prayer Times & Reminder App"
 publish_to: 'none'
-version: 1.0.6+9
+version: 1.0.7+10
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -45,12 +45,21 @@ flutter:
   # assets/ klasörü uygulamada kullanılmıyor (ezan sesi android/app/src/main/res/raw'dan çalınır);
   # eskiden ~10 MB'ı boşuna pakete giriyordu.
 
+  # Font lisansları (SIL OFL) uygulamanın lisans sayfasında gösterilir
+  assets:
+    - fonts/OFL-Fraunces.txt
+    - fonts/OFL-SourceSans3.txt
+
   fonts:
-    - family: Poppins
+    - family: SourceSans3
       fonts:
-        - asset: fonts/Poppins-Regular.ttf
-        - asset: fonts/Poppins-Bold.ttf
-        - asset: fonts/Poppins-Medium.ttf
+        - asset: fonts/SourceSans3-Regular.ttf
+        - asset: fonts/SourceSans3-Semibold.ttf
+          weight: 600
+    # Değişken yazı tipi: kalınlık TextStyle.fontVariations ile verilir (Avlu.weight)
+    - family: Fraunces
+      fonts:
+        - asset: fonts/Fraunces-Variable.ttf
 
 # gen-l10n MUST be top-level
 gen-l10n:

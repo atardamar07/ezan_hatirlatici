@@ -13,6 +13,8 @@ import '../services/geocoding_service.dart';
 import '../services/location_service.dart';
 import '../services/notification_scheduler.dart';
 import '../services/prayer_times_api.dart';
+import '../theme/app_theme.dart';
+import '../widgets/courtyard.dart';
 import '../widgets/prayer_times_list.dart';
 
 /// Namaz vakitleri model sınıfı
@@ -484,67 +486,21 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
     });
   }
 
-  Drawer _buildAppDrawer(BuildContext context) {
-    final loc = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-    // Vakitler, kıble ve takvim alt sekmelerde; menüde yalnızca ekstralar kalır
-    final navItems = [
-      _NavDestination(icon: Icons.notifications_outlined, label: loc.notificationsTitle, route: '/notifications'),
-      _NavDestination(icon: Icons.touch_app_outlined, label: loc.dhikrCounter, route: '/zikirmatik'),
-      _NavDestination(icon: Icons.settings_outlined, label: loc.settings, route: '/settings'),
-      _NavDestination(icon: Icons.workspace_premium_outlined, label: loc.adFreeTitle, route: '/donate'),
-    ];
-
-    return Drawer(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          DrawerHeader(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [scheme.primary, scheme.tertiary]),
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.bottomStart,
-              child: Text(
-                loc.appTitle,
-                style: TextStyle(color: scheme.onPrimary, fontSize: 22, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-          for (final item in navItems)
-            _NavigationTile(
-              destination: item,
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.pushNamed(context, item.route).then((_) async {
-                  if (!mounted) return;
-                  // Ayarlarda hesaplama yöntemi değişmiş olabilir
-                  if (item.route == '/settings') _loadCurrentLocationPrayerTimes();
-                  // AdMob politikası: geçiş reklamı yalnızca doğal geçiş anında (bir ekrandan
-                  // dönüşte), sıklık sınırıyla; reklamsız ekranından dönen kullanıcıya gösterilmez
-                  final ads = AdService();
-                  if (item.route != '/donate' && await ads.shouldShowAd()) {
-                    ads.showInterstitialAd();
-                  }
-                });
-              },
-            ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     // Ne konum ne şehir varsa arama kendiliğinden açık (konum izni vermeyenler için)
     final searchVisible = _showSearch || (_cities.isEmpty && !_isLoadingCurrent);
+    final home = _cities.where((c) => c.isCurrentLocation).firstOrNull;
+    // Yatsıdan imsaka avlu geceye döner: sayfa koyu (lacivert-altın) paletle çizilir
+    final night = home != null && _phaseOf(home.times) == SkyPhase.night;
+    final theme = night ? AppTheme.darkTheme : Theme.of(context);
 
-    return Scaffold(
-      drawer: _buildAppDrawer(context),
+    return Theme(
+      data: theme,
+      child: Scaffold(
       appBar: AppBar(
-        title: Text(loc.appTitle),
+        title: Text(home?.cityName ?? loc.appTitle),
         actions: [
           IconButton(
             icon: Icon(_showSearch ? Icons.close : Icons.add_location_alt_outlined),
@@ -562,7 +518,13 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
           ),
         ],
       ),
-      bottomNavigationBar: const MainBottomNavBar(currentTab: NavigationTab.home),
+      bottomNavigationBar: MainBottomNavBar(
+        currentTab: NavigationTab.home,
+        // Ayarlarda hesaplama yöntemi değişmiş olabilir
+        onReturnFrom: (route) {
+          if (route == '/settings' && mounted) _loadCurrentLocationPrayerTimes();
+        },
+      ),
       body: Column(
         children: [
           // İnce çubuk: önbellekteki vakitler görünürken arkada yenileniyor
@@ -616,6 +578,7 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -651,34 +614,14 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
   }
 }
 
-class _NavDestination {
-  const _NavDestination({
-    required this.icon,
-    required this.label,
-    required this.route,
-  });
-
-  final IconData icon;
-  final String label;
-  final String route;
-}
-
-class _NavigationTile extends StatelessWidget {
-  const _NavigationTile({required this.destination, required this.onTap});
-
-  final _NavDestination destination;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(destination.icon),
-      title: Text(destination.label),
-      onTap: onTap,
-      trailing: const Icon(Icons.chevron_right),
+SkyPhase _phaseOf(PrayerTimes t) => skyPhaseAt(
+      DateTime.now(),
+      imsak: t.imsak,
+      gunes: t.gunes,
+      ikindi: t.ikindi,
+      aksam: t.aksam,
+      yatsi: t.yatsi,
     );
-  }
-}
 
 String _placeName(CityPrayerTimes city) =>
     [city.cityName, city.countryName].where((s) => s.isNotEmpty).join(', ');
@@ -692,7 +635,7 @@ List<(String, DateTime)> _fivePrayers(AppLocalizations loc, PrayerTimes t) => [
       (loc.isha, t.yatsi),
     ];
 
-/// Mevcut konum: sıradaki vakit ve kalan süre büyük kartta, altında günün vakitleri
+/// Mevcut konum: sıradaki vakit avlu kemerinin içinde, altında yıldız bordürü ve günün vakitleri
 class _CurrentLocationCard extends StatelessWidget {
   const _CurrentLocationCard({required this.city});
 
@@ -702,8 +645,6 @@ class _CurrentLocationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final onHero = scheme.onPrimary;
     final fmt = DateFormat('HH:mm');
     final prayers = _fivePrayers(loc, city.times);
 
@@ -713,67 +654,49 @@ class _CurrentLocationCard extends StatelessWidget {
     final (nextName, nextTime) =
         next == -1 ? (prayers.first.$1, prayers.first.$2.add(const Duration(days: 1))) : prayers[next];
     final left = nextTime.difference(now);
-    final heroStyle = theme.textTheme.headlineMedium?.copyWith(color: onHero, fontWeight: FontWeight.w700);
+    final phase = _phaseOf(city.times);
+    // Koyu gökyüzünde (akşam, gece) yazı açık renk
+    final onSky = phase == SkyPhase.dusk || phase == SkyPhase.night ? Avlu.moonlight : Avlu.ink;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              colors: [scheme.primary, scheme.tertiary],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.location_on, size: 18, color: onHero),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      _placeName(city),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(color: onHero),
-                    ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: CourtyardArch(
+            phase: phase,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  nextName.toUpperCase(),
+                  style: theme.textTheme.labelLarge?.copyWith(letterSpacing: 2.4, color: onSky.withValues(alpha: 0.8)),
+                ),
+                Text(
+                  fmt.format(nextTime),
+                  style: theme.textTheme.displayLarge?.copyWith(
+                    fontSize: 64,
+                    height: 1.05,
+                    color: onSky,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Text(
-                loc.nextPrayerSimple,
-                style: theme.textTheme.bodyMedium?.copyWith(color: onHero.withValues(alpha: 0.8)),
-              ),
-              Row(
-                children: [
-                  Expanded(child: Text(nextName, style: heroStyle)),
-                  Text(fmt.format(nextTime), style: heroStyle),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                loc.timeRemainingHours(left.inHours, left.inMinutes % 60),
-                style: theme.textTheme.bodyLarge?.copyWith(color: onHero),
-              ),
-            ],
+                ),
+                Text(
+                  left.inHours == 0
+                      ? loc.minutesLeft(left.inMinutes)
+                      : loc.timeRemainingHours(left.inHours, left.inMinutes % 60),
+                  style: theme.textTheme.bodyLarge?.copyWith(color: onSky.withValues(alpha: 0.85)),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: PrayerTimesList(
-              rows: [for (final p in prayers) (p.$1, fmt.format(p.$2))],
-              highlight: next == -1 ? null : next,
-            ),
-          ),
+        const StarBand(),
+        const SizedBox(height: 14),
+        ArcadeTimes(
+          items: [for (final p in prayers) (p.$1, fmt.format(p.$2))],
+          highlight: next == -1 ? null : next,
         ),
       ],
     );
