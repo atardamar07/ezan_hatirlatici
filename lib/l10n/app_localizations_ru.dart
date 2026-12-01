@@ -687,4 +687,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get qiblaTab => 'Кибла';
+
+  @override
+  String get updateRequiredTitle => 'Требуется обновление';
+
+  @override
+  String get updateRequiredBody => 'Доступна новая версия. Обновите приложение, чтобы продолжить им пользоваться.';
+
+  @override
+  String get updateNow => 'Обновить';
 }

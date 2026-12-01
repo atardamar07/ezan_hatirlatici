@@ -209,5 +209,8 @@
   "lifetimeDescription": "دفعة واحدة. صالحة على جميع أجهزتك بنفس حساب Google.",
   "buyButton": "شراء",
   "lifetimeActive": "ترخيصك مدى الحياة مفعّل. شكرًا لدعمك!",
-  "qiblaTab": "القبلة"
+  "qiblaTab": "القبلة",
+  "updateRequiredTitle": "التحديث مطلوب",
+  "updateRequiredBody": "يتوفر إصدار جديد. يرجى التحديث لمتابعة استخدام التطبيق.",
+  "updateNow": "تحديث"
 }

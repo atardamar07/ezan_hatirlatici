@@ -687,4 +687,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qiblaTab => 'Qibla';
+
+  @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredBody => 'A new version is ready. Please update to keep using the app.';
+
+  @override
+  String get updateNow => 'Update';
 }

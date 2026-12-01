@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -11,10 +14,12 @@ import 'screens/zikirmatik_screen.dart';
 import 'screens/donation_screen.dart';
 import 'screens/city_selection_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/line_icons.dart';
 import 'screens/notification_status_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'services/donation_service.dart';
 import 'services/notification_service.dart';
+import 'services/review_prompt.dart';
 import 'screens/multi_city_prayer_times_page.dart';
 
 
@@ -49,6 +54,9 @@ Future<void> main() async {
   
   runApp(const MyApp());
 
+  // Açılıştaki izin ve onay pencereleriyle çakışmasın diye biraz sonra
+  Future.delayed(const Duration(seconds: 4), maybeAskReview);
+
   // Satın alma dinleyicisi açılışta kurulmalı: sonradan tamamlanan ödemeler kaçmasın
   DonationService().initialize().catchError((Object e) {
     debugPrint('Donation service init failed: $e');
@@ -62,13 +70,49 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   ThemeMode _themeMode = ThemeMode.system;
+
+  /// Play yeni sürüm var dedi ve kullanıcı güncellemeyi kapattı: uygulama kilitli
+  bool _updateRequired = false;
+  bool _checkingUpdate = false;
 
   @override
   void initState() {
     super.initState();
     _loadThemeMode();
+    WidgetsBinding.instance.addObserver(this);
+    _checkForUpdate();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_updateRequired) _checkForUpdate();
+  }
+
+  /// Zorunlu güncelleme: Play'in tam ekran güncelleme akışı. İnternet yoksa ya da Play
+  /// yanıt vermezse uygulama açık kalır; vakitler ve bildirimler internetsiz de çalışıyor.
+  Future<void> _checkForUpdate() async {
+    if (kIsWeb || !Platform.isAndroid || _checkingUpdate) return;
+    _checkingUpdate = true;
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+      final pending = info.updateAvailability == UpdateAvailability.developerTriggeredUpdateInProgress ||
+          (info.updateAvailability == UpdateAvailability.updateAvailable && info.immediateUpdateAllowed);
+      if (!pending) return;
+      final result = await InAppUpdate.performImmediateUpdate();
+      if (mounted) setState(() => _updateRequired = result != AppUpdateResult.success);
+    } catch (e) {
+      debugPrint('Update check failed: $e');
+    } finally {
+      _checkingUpdate = false;
+    }
   }
 
   Future<void> _loadThemeMode() async {
@@ -111,7 +155,9 @@ class _MyAppState extends State<MyApp> {
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: overlayStyle,
-          child: child ?? const SizedBox.shrink(),
+          child: _updateRequired
+              ? UpdateRequiredScreen(onUpdate: _checkForUpdate)
+              : child ?? const SizedBox.shrink(),
         );
       },
 
@@ -193,5 +239,36 @@ class _MyAppState extends State<MyApp> {
       case ThemeMode.system:
         return MediaQuery.platformBrightnessOf(context);
     }
+  }
+}
+
+class UpdateRequiredScreen extends StatelessWidget {
+  const UpdateRequiredScreen({super.key, required this.onUpdate});
+
+  final VoidCallback onUpdate;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              LineIcon(LineGlyph.prayers, size: 72, color: theme.colorScheme.primary),
+              const SizedBox(height: 24),
+              Text(loc.updateRequiredTitle, style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Text(loc.updateRequiredBody, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+              const SizedBox(height: 32),
+              FilledButton(onPressed: onUpdate, child: Text(loc.updateNow)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

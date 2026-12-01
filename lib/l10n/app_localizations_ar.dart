@@ -687,4 +687,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get qiblaTab => 'القبلة';
+
+  @override
+  String get updateRequiredTitle => 'التحديث مطلوب';
+
+  @override
+  String get updateRequiredBody => 'يتوفر إصدار جديد. يرجى التحديث لمتابعة استخدام التطبيق.';
+
+  @override
+  String get updateNow => 'تحديث';
 }
