@@ -20,6 +20,22 @@ const _hijriMonths = {
     'Раджаб', 'Шаабан', 'Рамадан', 'Шавваль', 'Зуль-када', 'Зуль-хиджа'],
   'ar': ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
     'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
+  'es': ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Yumada al-Ula', 'Yumada al-Ajira',
+    'Rayab', 'Shaabán', 'Ramadán', 'Shawwal', 'Dhul Qada', 'Dhul Hiyya'],
+  'pt': ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhira',
+    'Rajab', 'Shaban', 'Ramadã', 'Shawwal', 'Dhul Qada', 'Dhul Hijja'],
+  'fr': ['Mouharram', 'Safar', 'Rabia al awal', 'Rabia ath-thani', 'Joumada al oula', 'Joumada ath-thania',
+    'Rajab', 'Chaabane', 'Ramadan', 'Chawwal', "Dhou al-qi'da", 'Dhou al-hijja'],
+  'id': ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir',
+    'Rajab', "Sya'ban", 'Ramadan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'],
+  'ms': ['Muharram', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jamadilawal', 'Jamadilakhir',
+    'Rejab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah'],
+  'ur': ['محرم', 'صفر', 'ربیع الاول', 'ربیع الثانی', 'جمادی الاول', 'جمادی الثانی',
+    'رجب', 'شعبان', 'رمضان', 'شوال', 'ذوالقعدہ', 'ذوالحجہ'],
+  'hi': ['मुहर्रम', 'सफ़र', 'रबी उल-अव्वल', 'रबी उस-सानी', 'जुमादा अल-अव्वल', 'जुमादा अस-सानी',
+    'रजब', 'शाबान', 'रमज़ान', 'शव्वाल', 'ज़ुल-क़ादा', 'ज़ुल-हिज्जा'],
+  'bn': ['মুহাররম', 'সফর', 'রবিউল আউয়াল', 'রবিউস সানি', 'জমাদিউল আউয়াল', 'জমাদিউস সানি',
+    'রজব', 'শাবান', 'রমজান', 'শাওয়াল', 'জিলকদ', 'জিলহজ'],
 };
 
 class CalendarScreen extends StatefulWidget {
