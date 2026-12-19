@@ -13,6 +13,7 @@ import '../services/geocoding_service.dart';
 import '../services/location_service.dart';
 import '../services/notification_scheduler.dart';
 import '../services/prayer_times_api.dart';
+import '../services/wall_clock.dart';
 import '../theme/app_theme.dart';
 import '../widgets/courtyard.dart';
 import '../widgets/prayer_times_list.dart';
@@ -26,14 +27,19 @@ class PrayerTimes {
     required this.ikindi,
     required this.aksam,
     required this.yatsi,
+    this.timeZone,
   });
 
+  // Konumun duvar saati (bkz. wallNow); "şimdi" ile karşılaştırırken wallNow(timeZone) kullanılır
   final DateTime imsak;
   final DateTime gunes;
   final DateTime ogle;
   final DateTime ikindi;
   final DateTime aksam;
   final DateTime yatsi;
+  final String? timeZone;
+
+  DateTime get now => wallNow(timeZone);
 
   // Sabah = güneş - 1 saat
   DateTime get sabah => gunes.subtract(const Duration(hours: 1));
@@ -149,28 +155,30 @@ class ApiPrayerTimesRepository implements PrayerTimesRepository {
   }
 
   PrayerTimes _mapTimingsToPrayerTimes(Map<String, dynamic> timings) {
+    final zone = timings['timezone'] as String?;
+    final today = wallNow(zone);
     return PrayerTimes(
-      imsak: _parseTime(timings['Fajr'] as String?, 'İmsak'),
-      gunes: _parseTime(timings['Sunrise'] as String?, 'Güneş'),
-      ogle: _parseTime(timings['Dhuhr'] as String?, 'Öğle'),
-      ikindi: _parseTime(timings['Asr'] as String?, 'İkindi'),
-      aksam: _parseTime(timings['Maghrib'] as String?, 'Akşam'),
-      yatsi: _parseTime(timings['Isha'] as String?, 'Yatsı'),
+      imsak: _parseTime(timings['Fajr'] as String?, 'İmsak', today),
+      gunes: _parseTime(timings['Sunrise'] as String?, 'Güneş', today),
+      ogle: _parseTime(timings['Dhuhr'] as String?, 'Öğle', today),
+      ikindi: _parseTime(timings['Asr'] as String?, 'İkindi', today),
+      aksam: _parseTime(timings['Maghrib'] as String?, 'Akşam', today),
+      yatsi: _parseTime(timings['Isha'] as String?, 'Yatsı', today),
+      timeZone: zone,
     );
   }
 
-  DateTime _parseTime(String? raw, String label) {
+  DateTime _parseTime(String? raw, String label, DateTime today) {
     final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(raw ?? '');
 
     if (match == null) {
       throw FormatException('$label saati çözümlenemedi: $raw');
     }
 
-    final today = DateTime.now();
     final hour = int.parse(match.group(1)!);
     final minute = int.parse(match.group(2)!);
 
-    return DateTime(today.year, today.month, today.day, hour, minute);
+    return DateTime.utc(today.year, today.month, today.day, hour, minute);
   }
 }
 
@@ -232,7 +240,8 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
     super.dispose();
   }
 
-  static const _cacheKey = 'homeCache';
+  // v2: duvar saati + saat dilimi; eski (cihaz saatli) kayıt okunmaz
+  static const _cacheKey = 'homeCache2';
 
   /// Son konumun bugünkü vakitleri: açılışta GPS ve internet beklenmeden anında gösterilir
   Future<CityPrayerTimes?> _readCache() async {
@@ -240,13 +249,15 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
     if (raw == null) return null;
     try {
       final json = jsonDecode(raw) as Map<String, dynamic>;
-      if (json['date'] != DateFormat('yyyy-MM-dd').format(DateTime.now())) return null;
+      final zone = json['timeZone'] as String?;
+      if (json['date'] != DateFormat('yyyy-MM-dd').format(wallNow(zone))) return null;
       final t = [for (final s in json['times'] as List) DateTime.parse(s as String)];
       return CityPrayerTimes(
         cityName: json['city'] as String,
         countryName: json['country'] as String,
         isCurrentLocation: true,
-        times: PrayerTimes(imsak: t[0], gunes: t[1], ogle: t[2], ikindi: t[3], aksam: t[4], yatsi: t[5]),
+        times: PrayerTimes(
+            imsak: t[0], gunes: t[1], ogle: t[2], ikindi: t[3], aksam: t[4], yatsi: t[5], timeZone: zone),
       );
     } catch (e) {
       debugPrint('Home cache unreadable: $e');
@@ -262,6 +273,7 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
         'date': DateFormat('yyyy-MM-dd').format(t.ogle),
         'city': city.cityName,
         'country': city.countryName,
+        'timeZone': t.timeZone,
         'times': [
           for (final d in [t.imsak, t.gunes, t.ogle, t.ikindi, t.aksam, t.yatsi]) d.toIso8601String(),
         ],
@@ -615,7 +627,7 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
 }
 
 SkyPhase _phaseOf(PrayerTimes t) => skyPhaseAt(
-      DateTime.now(),
+      t.now,
       imsak: t.imsak,
       gunes: t.gunes,
       ikindi: t.ikindi,
@@ -648,7 +660,7 @@ class _CurrentLocationCard extends StatelessWidget {
     final fmt = DateFormat('HH:mm');
     final prayers = _fivePrayers(loc, city.times);
 
-    final now = DateTime.now();
+    final now = city.times.now;
     final next = prayers.indexWhere((p) => p.$2.isAfter(now));
     // Hepsi geçtiyse sıradaki yarının sabahı (bugünkü saatle yaklaşık)
     final (nextName, nextTime) =
