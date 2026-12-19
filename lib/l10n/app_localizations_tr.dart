@@ -687,4 +687,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get qiblaTab => 'Kıble';
+
+  @override
+  String get updateRequiredTitle => 'Güncelleme gerekli';
+
+  @override
+  String get updateRequiredBody => 'Yeni sürüm hazır. Uygulamayı kullanmaya devam etmek için lütfen güncelleyin.';
+
+  @override
+  String get updateNow => 'Güncelle';
 }

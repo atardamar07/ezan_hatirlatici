@@ -219,5 +219,8 @@
   "lifetimeDescription": "One-time payment. Works on all your devices with the same Google account.",
   "buyButton": "Buy",
   "lifetimeActive": "Your lifetime license is active. Thank you for your support!",
-  "qiblaTab": "Qibla"
+  "qiblaTab": "Qibla",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredBody": "A new version is ready. Please update to keep using the app.",
+  "updateNow": "Update"
 }

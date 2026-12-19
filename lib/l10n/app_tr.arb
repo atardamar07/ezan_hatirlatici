@@ -218,5 +218,8 @@
   "lifetimeDescription": "Tek seferlik ödeme. Aynı Google hesabıyla tüm cihazlarında geçerli.",
   "buyButton": "Satın al",
   "lifetimeActive": "Ömür boyu lisansın aktif. Desteğin için teşekkürler!",
-  "qiblaTab": "Kıble"
+  "qiblaTab": "Kıble",
+  "updateRequiredTitle": "Güncelleme gerekli",
+  "updateRequiredBody": "Yeni sürüm hazır. Uygulamayı kullanmaya devam etmek için lütfen güncelleyin.",
+  "updateNow": "Güncelle"
 }
