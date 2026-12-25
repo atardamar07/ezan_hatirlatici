@@ -29,6 +29,12 @@ class PrayerTimesApi {
     }
   }
 
+  /// Vakitler konumun yerel saatiyle gelir; hangi bölge olduğu "timezone" anahtarında (ör. "Europe/London")
+  static Map<String, dynamic> _timingsWithZone(dynamic json) => {
+        ...Map<String, dynamic>.from(json["data"]["timings"]),
+        if (json["data"]["meta"]?["timezone"] is String) "timezone": json["data"]["meta"]["timezone"],
+      };
+
   /// 🔥 Şehre göre namaz vakitleri
   Future<Map<String, dynamic>?> getPrayerTimesByCity(
       String city, String country, int method) async {
@@ -40,8 +46,7 @@ class PrayerTimesApi {
       final res = await _get(url);
 
       if (res.statusCode == 200) {
-        final json = jsonDecode(res.body);
-        return Map<String, dynamic>.from(json["data"]["timings"]);
+        return _timingsWithZone(jsonDecode(res.body));
       } else {
         debugPrint(
             "getPrayerTimesByCity failed: ${res.statusCode} → ${res.body}");
@@ -64,8 +69,7 @@ class PrayerTimesApi {
       final res = await _get(url);
 
       if (res.statusCode == 200) {
-        final json = jsonDecode(res.body);
-        return Map<String, dynamic>.from(json["data"]["timings"]);
+        return _timingsWithZone(jsonDecode(res.body));
       } else {
         debugPrint(
             "getPrayerTimesByLocation failed: ${res.statusCode} → ${res.body}");

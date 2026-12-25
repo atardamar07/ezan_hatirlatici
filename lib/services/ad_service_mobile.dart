@@ -13,6 +13,8 @@ import 'ad_service_base.dart';
 class AdServicePlatform implements AdServiceBase {
   static const _adInterval = Duration(minutes: 3);
   static const _retryDelay = Duration(minutes: 1);
+  // Google: 1 saatten uzun bekletilen geçiş/ödüllü reklam gösterilse de ücret getirmez
+  static const _adMaxAge = Duration(hours: 1);
 
   InterstitialAd? _interstitial;
   RewardedAd? _rewarded;
@@ -20,6 +22,11 @@ class AdServicePlatform implements AdServiceBase {
   bool _initialized = false;
   bool _isLoadingInterstitial = false;
   bool _isLoadingRewarded = false;
+  DateTime? _interstitialLoadedAt;
+  DateTime? _rewardedLoadedAt;
+
+  static bool isExpired(DateTime? loadedAt, DateTime now) =>
+      loadedAt != null && now.difference(loadedAt) > _adMaxAge;
   // Debug derlemede ve iOS'ta (iOS için birim yok) Google'ın test reklamları
   final bool _useTestAds = kDebugMode || Platform.isIOS;
 
@@ -86,6 +93,7 @@ class AdServicePlatform implements AdServiceBase {
         onAdLoaded: (ad) {
           _isLoadingRewarded = false;
           _rewarded = ad;
+          _rewardedLoadedAt = DateTime.now();
         },
         onAdFailedToLoad: (error) {
           debugPrint('Rewarded failed to load: ${error.message}');
@@ -97,6 +105,12 @@ class AdServicePlatform implements AdServiceBase {
 
   @override
   Future<bool?> showRewardedAd() async {
+    if (_rewarded != null && isExpired(_rewardedLoadedAt, DateTime.now())) {
+      _rewarded!.dispose();
+      _rewarded = null;
+      _loadRewardedAd();
+      return null;
+    }
     final ad = _rewarded;
     if (ad == null) {
       // İnternetsiz açılışta başlatma kaçtıysa önce onu yeniden dener
@@ -152,6 +166,7 @@ class AdServicePlatform implements AdServiceBase {
           );
 
           _interstitial = ad;
+          _interstitialLoadedAt = DateTime.now();
         },
         onAdFailedToLoad: (error) {
           debugPrint('Interstitial failed to load: ${error.message}');
@@ -175,6 +190,11 @@ class AdServicePlatform implements AdServiceBase {
 
   @override
   Future<bool> shouldShowAd() async {
+    if (_interstitial != null && isExpired(_interstitialLoadedAt, DateTime.now())) {
+      _interstitial!.dispose();
+      _interstitial = null;
+      unawaited(loadInterstitialAd());
+    }
     final prefs = await SharedPreferences.getInstance();
     // Ömür boyu lisans ya da ödüllü reklamla kazanılmış süre varsa geçiş reklamı yok
     if (AdFree.isActive(prefs, DateTime.now()) ||
