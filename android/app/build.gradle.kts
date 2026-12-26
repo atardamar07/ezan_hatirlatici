@@ -68,6 +68,10 @@ if (keystorePropertiesFile.exists()) {
     }
 
     buildTypes {
+        debug {
+            // Telefonda Play sürümünün yanına ayrı uygulama olarak kurulsun
+            applicationIdSuffix = ".debug"
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             // Play "DEX kodu optimizasyonu / kod karartma" uyarısı için R8 açık (kurallar proguard-rules.pro'da)
