@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import '../services/prayer_times_api.dart';
 import 'notification_service.dart';
+import 'wall_clock.dart';
 
 class NotificationScheduler {
   final PrayerTimesApi _prayerApi = PrayerTimesApi();
@@ -58,21 +59,22 @@ class NotificationScheduler {
     final minutesBefore = prefs.getInt('preAlertMinutes') ?? 10;
     final loc = _localizations();
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    // Konumun tarihi telefondan bir gün geride olabilir: dünden başla, geçmişi plan zaten atlar
+    final firstDay = DateTime(now.year, now.month, now.day - 1);
     final lastDay = DateTime(now.year, now.month, now.day + _daysAhead - 1);
 
     // Konum ~1 km'ye yuvarlanır: GPS her açılışta biraz oynar ama vakitler değişmez
     final signature = [
       locationType, lat?.toStringAsFixed(2), lng?.toStringAsFixed(2),
       prefs.getString('selectedCity'), prefs.getString('selectedCountry'),
-      method, enabled, minutesBefore, loc.localeName, today,
+      method, enabled, minutesBefore, loc.localeName, firstDay,
     ].join('|');
     if (signature == _lastSignature) return;
 
     // Aylık takvim tek istekte gelir; aralık ay sonuna taşarsa sonraki ay da alınır
     final days = <DateTime, Map<String, dynamic>>{};
     for (final month in {
-      DateTime(today.year, today.month),
+      DateTime(firstDay.year, firstDay.month),
       DateTime(lastDay.year, lastDay.month),
     }) {
       final data = await _prayerApi.getMonthlyPrayerTimes(
@@ -87,7 +89,7 @@ class NotificationScheduler {
       if (data != null) days.addAll(data);
     }
     // Takvim tüm ayı döndürür; yalnızca önümüzdeki günler kurulur (Android'de alarm sınırı ~500)
-    days.removeWhere((day, _) => day.isBefore(today) || day.isAfter(lastDay));
+    days.removeWhere((day, _) => day.isBefore(firstDay) || day.isAfter(lastDay));
 
     if (days.isEmpty) {
       // İnternet yoksa eskileri silme; önceki planlama geçerli kalsın
@@ -153,7 +155,7 @@ class NotificationScheduler {
 }
 
 /// Kurulacak bildirimler (saat sırasına göre). Ağdan ve eklentiden bağımsız; testte doğrudan çağrılır.
-/// [days]: gün (yerel gece yarısı) → API vakitleri; [enabled]: Ayarlar ekranındaki vakit anahtarları.
+/// [days]: gün → o günün API vakitleri, konumun saatiyle ("timezone" anahtarındaki bölge); [enabled]: Ayarlar ekranındaki vakit anahtarları.
 /// `adhan`: vakit girince ezan sesi, ön uyarıda normal bildirim sesi.
 /// `fajr`: sabah ve imsakta sabah ezanı, diğer vakitlerde vakit ezanı.
 List<({DateTime time, String title, String body, bool adhan, bool fajr})> planNotifications({
@@ -180,10 +182,11 @@ List<({DateTime time, String title, String body, bool adhan, bool fajr})> planNo
   }
 
   for (final MapEntry(key: day, value: timings) in days.entries) {
+    final zone = timings['timezone'] as String?;
     // Sabah: ana sayfadaki gibi güneş doğmadan 1 saat önce
     if (enabled['sabah'] == true) {
       add(
-        _parseTime(timings['Sunrise'], day)?.subtract(const Duration(hours: 1)),
+        _parseTime(timings['Sunrise'], day, zone)?.subtract(const Duration(hours: 1)),
         loc.prayerNotificationTitle,
         loc.prayerNotificationBody(loc.sabah),
         fajr: true,
@@ -193,7 +196,7 @@ List<({DateTime time, String title, String body, bool adhan, bool fajr})> planNo
     for (final entry in prayers.entries) {
       if (enabled[entry.key] != true) continue;
       final (apiKey, name) = entry.value;
-      final time = _parseTime(timings[apiKey], day);
+      final time = _parseTime(timings[apiKey], day, zone);
 
       if (minutesBefore > 0) {
         add(
@@ -212,16 +215,19 @@ List<({DateTime time, String title, String body, bool adhan, bool fajr})> planNo
   return plan..sort((a, b) => a.time.compareTo(b.time));
 }
 
-/// "05:13" veya takvim API'sinin "05:13 (+03)" biçiminden o günün saatini üretir
-DateTime? _parseTime(Object? raw, DateTime day) {
+/// "05:13" veya takvim API'sinin "05:13 (+03)" biçiminden, [timeZone] bölgesinde o saatin geldiği anı üretir
+DateTime? _parseTime(Object? raw, DateTime day, String? timeZone) {
   final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(raw is String ? raw : '');
   if (match == null) return null;
 
-  return DateTime(
-    day.year,
-    day.month,
-    day.day,
-    int.parse(match.group(1)!),
-    int.parse(match.group(2)!),
+  return wallToInstant(
+    DateTime.utc(
+      day.year,
+      day.month,
+      day.day,
+      int.parse(match.group(1)!),
+      int.parse(match.group(2)!),
+    ),
+    timeZone,
   );
 }

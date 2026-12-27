@@ -66,4 +66,23 @@ void main() {
     expect(plan.where((n) => n.fajr).map((n) => '${n.time.hour}:${n.time.minute}'),
         ['5:30', '6:0'], reason: 'sabah ezanı yalnızca imsak ve sabahta');
   });
+
+  test('vakitler konumun saat diliminde kurulur, telefonunkinde değil', () {
+    // Farklı bölgeler: testi çalıştıran bilgisayarın saat dilimi hangisi olursa olsun biri yakalar
+    for (final (zone, utcHour) in [('Europe/Berlin', 12), ('Asia/Jakarta', 6), ('America/New_York', 17)]) {
+      final plan = planNotifications(
+        days: {today: {...timings(), 'timezone': zone}},
+        enabled: {for (final key in defaults.keys) key: key == 'ogle'},
+        minutesBefore: 10,
+        now: DateTime.utc(2026, 3, 9),
+        loc: loc,
+      );
+
+      // Öğle 13:00 yerel; 10 Mart'ta New York yaz saatinde (UTC-4), Berlin kış saatinde (UTC+1)
+      expect(plan.map((n) => n.time.toUtc()), [
+        DateTime.utc(2026, 3, 10, utcHour - 1, 50),
+        DateTime.utc(2026, 3, 10, utcHour),
+      ], reason: zone);
+    }
+  });
 }

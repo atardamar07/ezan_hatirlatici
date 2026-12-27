@@ -17,6 +17,7 @@ void main() {
                   'hijri': {'day': '22', 'month': {'number': 5}, 'year': '1448'},
                 },
                 'timings': {'Sunrise': '06:58 (+03)', 'Dhuhr': '12:53 (+03)'},
+                'meta': {'timezone': 'Europe/Istanbul'},
               },
               {
                 'date': {'gregorian': {'date': '02-11-2026'}},
@@ -37,6 +38,7 @@ void main() {
     expect(result[DateTime(2026, 11, 1)], {
       'Sunrise': '06:58',
       'Dhuhr': '12:53',
+      'timezone': 'Europe/Istanbul',
       'HijriDay': 22,
       'HijriMonth': 5,
       'HijriYear': 1448,

@@ -286,6 +286,8 @@ class PrayerTimesApi {
             results[normalizedDate] = {
               for (final entry in (day["timings"] as Map? ?? {}).entries)
                 entry.key as String: entry.value.toString().split(' ').first,
+              // Bildirimler konumun saat diliminde kurulsun diye (ör. "Europe/Berlin")
+              if (day["meta"]?["timezone"] is String) "timezone": day["meta"]["timezone"],
               // Takvim ekranındaki Hicri tarih için; bildirim planı bu anahtarları okumaz
               if (hijri is Map) ...{
                 'HijriDay': int.tryParse('${hijri["day"]}'),
