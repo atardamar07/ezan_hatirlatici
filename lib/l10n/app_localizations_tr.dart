@@ -696,4 +696,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get updateNow => 'Güncelle';
+
+  @override
+  String get prayerSound => 'Vakit bildirimi sesi';
+
+  @override
+  String get reminderSound => 'Hatırlatma sesi';
+
+  @override
+  String get appDefaultSound => 'Uygulamanın sesi';
+
+  @override
+  String get soundPickFailed => 'Bu ses kullanılamadı. Lütfen başka bir ses seçin.';
+
+  @override
+  String get prayerTimesAsList => 'Vakitleri liste olarak göster';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'Ana ekranda kemerler yerine büyük satırlar';
 }

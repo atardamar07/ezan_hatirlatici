@@ -696,4 +696,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateNow => 'Обновить';
+
+  @override
+  String get prayerSound => 'Звук времени намаза';
+
+  @override
+  String get reminderSound => 'Звук напоминания';
+
+  @override
+  String get appDefaultSound => 'Звук приложения по умолчанию';
+
+  @override
+  String get soundPickFailed => 'Не удалось использовать этот звук. Выберите другой.';
+
+  @override
+  String get prayerTimesAsList => 'Показывать время намаза списком';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'Крупные строки вместо арок на главном экране';
 }

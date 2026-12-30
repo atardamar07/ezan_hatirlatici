@@ -212,5 +212,11 @@
   "qiblaTab": "Кибла",
   "updateRequiredTitle": "Требуется обновление",
   "updateRequiredBody": "Доступна новая версия. Обновите приложение, чтобы продолжить им пользоваться.",
-  "updateNow": "Обновить"
+  "updateNow": "Обновить",
+  "prayerSound": "Звук времени намаза",
+  "reminderSound": "Звук напоминания",
+  "appDefaultSound": "Звук приложения по умолчанию",
+  "soundPickFailed": "Не удалось использовать этот звук. Выберите другой.",
+  "prayerTimesAsList": "Показывать время намаза списком",
+  "prayerTimesAsListSubtitle": "Крупные строки вместо арок на главном экране"
 }

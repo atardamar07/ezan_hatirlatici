@@ -696,4 +696,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get updateNow => 'Aktualisieren';
+
+  @override
+  String get prayerSound => 'Ton zur Gebetszeit';
+
+  @override
+  String get reminderSound => 'Erinnerungston';
+
+  @override
+  String get appDefaultSound => 'Standardton der App';
+
+  @override
+  String get soundPickFailed => 'Dieser Ton konnte nicht verwendet werden. Bitte wähle einen anderen.';
+
+  @override
+  String get prayerTimesAsList => 'Gebetszeiten als Liste anzeigen';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'Große Zeilen statt Bögen auf dem Startbildschirm';
 }

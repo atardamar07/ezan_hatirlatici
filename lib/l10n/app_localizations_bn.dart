@@ -696,4 +696,22 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get updateNow => 'আপডেট করুন';
+
+  @override
+  String get prayerSound => 'নামাজের সময়ের শব্দ';
+
+  @override
+  String get reminderSound => 'রিমাইন্ডারের শব্দ';
+
+  @override
+  String get appDefaultSound => 'অ্যাপের ডিফল্ট শব্দ';
+
+  @override
+  String get soundPickFailed => 'এই শব্দটি ব্যবহার করা যায়নি। অনুগ্রহ করে অন্যটি বেছে নিন।';
+
+  @override
+  String get prayerTimesAsList => 'নামাজের সময় তালিকা আকারে দেখান';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'হোম স্ক্রিনে খিলানের বদলে বড় সারি';
 }

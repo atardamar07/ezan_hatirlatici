@@ -15,6 +15,7 @@ import '../services/notification_scheduler.dart';
 import '../services/prayer_times_api.dart';
 import '../services/wall_clock.dart';
 import '../theme/app_theme.dart';
+import '../widgets/clock_text.dart';
 import '../widgets/courtyard.dart';
 import '../widgets/prayer_times_list.dart';
 
@@ -202,6 +203,7 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
   bool _isLoadingCurrent = false;
   bool _isSearching = false;
   bool _isLoadingSuggestions = false;
+  bool _listView = false; // Ayarlar: vakitler kemerler yerine büyük satırlarla
   bool _showSearch = false; // şehir arama yalnızca "+" ile açılır; ana sayfada öz önde
   Timer? _ticker;
   String? _error;
@@ -286,6 +288,10 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
       _isLoadingCurrent = true;
       _error = null;
     });
+
+    final listView = (await SharedPreferences.getInstance()).getBool('prayerTimesAsList') ?? false;
+    if (!mounted) return;
+    setState(() => _listView = listView);
 
     if (!_cities.any((c) => c.isCurrentLocation)) {
       final cached = await _readCache();
@@ -582,7 +588,7 @@ class _MultiCityPrayerTimesPageState extends State<MultiCityPrayerTimesPage> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: city.isCurrentLocation
-                        ? _CurrentLocationCard(city: city)
+                        ? _CurrentLocationCard(city: city, listView: _listView)
                         : _PrayerCard(city: city, onRemove: () => _removeCity(city)),
                   ),
               ],
@@ -649,9 +655,10 @@ List<(String, DateTime)> _fivePrayers(AppLocalizations loc, PrayerTimes t) => [
 
 /// Mevcut konum: sıradaki vakit avlu kemerinin içinde, altında yıldız bordürü ve günün vakitleri
 class _CurrentLocationCard extends StatelessWidget {
-  const _CurrentLocationCard({required this.city});
+  const _CurrentLocationCard({required this.city, required this.listView});
 
   final CityPrayerTimes city;
+  final bool listView;
 
   @override
   Widget build(BuildContext context) {
@@ -670,6 +677,11 @@ class _CurrentLocationCard extends StatelessWidget {
     // Koyu gökyüzünde (akşam, gece) yazı açık renk
     final onSky = phase == SkyPhase.dusk || phase == SkyPhase.night ? Avlu.moonlight : Avlu.ink;
 
+    // 12 saatlik biçimde ÖÖ/ÖS küçük yazılır
+    final nextClock = clockText(context, fmt.format(nextTime)).split(' ');
+    final rows = [for (final p in prayers) (p.$1, clockText(context, fmt.format(p.$2)))];
+    final highlight = next == -1 ? null : next;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -684,8 +696,11 @@ class _CurrentLocationCard extends StatelessWidget {
                   nextName.toUpperCase(),
                   style: theme.textTheme.labelLarge?.copyWith(letterSpacing: 2.4, color: onSky.withValues(alpha: 0.8)),
                 ),
-                Text(
-                  fmt.format(nextTime),
+                Text.rich(
+                  TextSpan(text: nextClock.first, children: [
+                    for (final period in nextClock.skip(1))
+                      TextSpan(text: ' $period', style: const TextStyle(fontSize: 22)),
+                  ]),
                   style: theme.textTheme.displayLarge?.copyWith(
                     fontSize: 64,
                     height: 1.05,
@@ -706,10 +721,10 @@ class _CurrentLocationCard extends StatelessWidget {
         const SizedBox(height: 12),
         const StarBand(),
         const SizedBox(height: 14),
-        ArcadeTimes(
-          items: [for (final p in prayers) (p.$1, fmt.format(p.$2))],
-          highlight: next == -1 ? null : next,
-        ),
+        if (listView)
+          PrayerTimesList(rows: rows, highlight: highlight)
+        else
+          ArcadeTimes(items: rows, highlight: highlight),
       ],
     );
   }
@@ -750,7 +765,7 @@ class _PrayerCard extends StatelessWidget {
               ],
             ),
             PrayerTimesList(
-              rows: [for (final p in _fivePrayers(loc, city.times)) (p.$1, fmt.format(p.$2))],
+              rows: [for (final p in _fivePrayers(loc, city.times)) (p.$1, clockText(context, fmt.format(p.$2)))],
             ),
           ],
         ),

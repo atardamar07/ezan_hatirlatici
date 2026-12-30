@@ -696,4 +696,22 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get updateNow => 'Kemas kini';
+
+  @override
+  String get prayerSound => 'Bunyi waktu solat';
+
+  @override
+  String get reminderSound => 'Bunyi peringatan';
+
+  @override
+  String get appDefaultSound => 'Bunyi lalai aplikasi';
+
+  @override
+  String get soundPickFailed => 'Bunyi ini tidak dapat digunakan. Sila pilih yang lain.';
+
+  @override
+  String get prayerTimesAsList => 'Paparkan waktu solat sebagai senarai';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'Baris besar menggantikan lengkungan di skrin utama';
 }

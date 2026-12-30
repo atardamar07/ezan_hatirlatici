@@ -696,4 +696,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get updateNow => 'अपडेट करें';
+
+  @override
+  String get prayerSound => 'नमाज़ के समय की ध्वनि';
+
+  @override
+  String get reminderSound => 'रिमाइंडर की ध्वनि';
+
+  @override
+  String get appDefaultSound => 'ऐप की डिफ़ॉल्ट ध्वनि';
+
+  @override
+  String get soundPickFailed => 'इस ध्वनि का उपयोग नहीं हो सका। कृपया दूसरी चुनें।';
+
+  @override
+  String get prayerTimesAsList => 'नमाज़ के समय सूची में दिखाएँ';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'होम स्क्रीन पर मेहराबों की जगह बड़ी पंक्तियाँ';
 }

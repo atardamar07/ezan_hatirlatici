@@ -6,6 +6,7 @@ import 'package:table_calendar/table_calendar.dart';
 import '../l10n/app_localizations.dart';
 import '../navigation/bottom_nav_bar.dart';
 import '../services/prayer_times_api.dart';
+import '../widgets/clock_text.dart';
 import '../widgets/prayer_times_list.dart';
 
 /// Hicri ay adları (Aladhan ay numarası 1 = Muharrem)
@@ -337,7 +338,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
             const SizedBox(height: 12),
             PrayerTimesList(
-              rows: [for (var i = 0; i < names.length; i++) (names[i], times[i])],
+              rows: [for (var i = 0; i < names.length; i++) (names[i], clockText(context, times[i]))],
               highlight: isToday ? _nextIndex(times) : null,
             ),
           ],

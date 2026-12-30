@@ -222,5 +222,11 @@
   "qiblaTab": "Kiblat",
   "updateRequiredTitle": "Perlu pembaruan",
   "updateRequiredBody": "Versi baru tersedia. Perbarui untuk terus menggunakan aplikasi.",
-  "updateNow": "Perbarui"
+  "updateNow": "Perbarui",
+  "prayerSound": "Suara waktu salat",
+  "reminderSound": "Suara pengingat",
+  "appDefaultSound": "Suara bawaan aplikasi",
+  "soundPickFailed": "Suara ini tidak dapat digunakan. Silakan pilih yang lain.",
+  "prayerTimesAsList": "Tampilkan waktu salat sebagai daftar",
+  "prayerTimesAsListSubtitle": "Baris besar sebagai ganti lengkungan di layar utama"
 }

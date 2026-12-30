@@ -696,4 +696,22 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get updateNow => 'اپ ڈیٹ کریں';
+
+  @override
+  String get prayerSound => 'نماز کے وقت کی آواز';
+
+  @override
+  String get reminderSound => 'یاد دہانی کی آواز';
+
+  @override
+  String get appDefaultSound => 'ایپ کی طے شدہ آواز';
+
+  @override
+  String get soundPickFailed => 'یہ آواز استعمال نہیں ہو سکی۔ براہ کرم کوئی اور منتخب کریں۔';
+
+  @override
+  String get prayerTimesAsList => 'نماز کے اوقات فہرست میں دکھائیں';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'ہوم اسکرین پر محرابوں کی جگہ بڑی قطاریں';
 }

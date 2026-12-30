@@ -696,4 +696,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateNow => 'Atualizar';
+
+  @override
+  String get prayerSound => 'Som do horário de oração';
+
+  @override
+  String get reminderSound => 'Som do lembrete';
+
+  @override
+  String get appDefaultSound => 'Som padrão do app';
+
+  @override
+  String get soundPickFailed => 'Não foi possível usar este som. Escolha outro.';
+
+  @override
+  String get prayerTimesAsList => 'Mostrar horários em lista';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'Linhas grandes em vez de arcos na tela inicial';
 }

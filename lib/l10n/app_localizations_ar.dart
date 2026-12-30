@@ -696,4 +696,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateNow => 'تحديث';
+
+  @override
+  String get prayerSound => 'صوت وقت الصلاة';
+
+  @override
+  String get reminderSound => 'صوت التذكير';
+
+  @override
+  String get appDefaultSound => 'صوت التطبيق الافتراضي';
+
+  @override
+  String get soundPickFailed => 'تعذّر استخدام هذا الصوت. يرجى اختيار صوت آخر.';
+
+  @override
+  String get prayerTimesAsList => 'عرض أوقات الصلاة كقائمة';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'صفوف كبيرة بدلاً من الأقواس في الشاشة الرئيسية';
 }

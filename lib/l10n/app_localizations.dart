@@ -1406,6 +1406,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update'**
   String get updateNow;
+
+  /// No description provided for @prayerSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time sound'**
+  String get prayerSound;
+
+  /// No description provided for @reminderSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder sound'**
+  String get reminderSound;
+
+  /// No description provided for @appDefaultSound.
+  ///
+  /// In en, this message translates to:
+  /// **'App default sound'**
+  String get appDefaultSound;
+
+  /// No description provided for @soundPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This sound couldn\'t be used. Please choose another one.'**
+  String get soundPickFailed;
+
+  /// No description provided for @prayerTimesAsList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show prayer times as a list'**
+  String get prayerTimesAsList;
+
+  /// No description provided for @prayerTimesAsListSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Large rows instead of arches on the home screen'**
+  String get prayerTimesAsListSubtitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -68,6 +68,7 @@ class NotificationScheduler {
       locationType, lat?.toStringAsFixed(2), lng?.toStringAsFixed(2),
       prefs.getString('selectedCity'), prefs.getString('selectedCountry'),
       method, enabled, minutesBefore, loc.localeName, firstDay,
+      NotificationService.customSounds,
     ].join('|');
     if (signature == _lastSignature) return;
 
@@ -116,6 +117,7 @@ class NotificationScheduler {
       );
     }
     _lastSignature = signature;
+    await NotificationService.deleteUnusedSoundChannels();
 
     debugPrint('🔔 Notification scheduling complete. Total scheduled: ${plan.length}');
   }

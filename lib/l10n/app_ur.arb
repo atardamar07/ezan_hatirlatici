@@ -222,5 +222,11 @@
   "qiblaTab": "قبلہ",
   "updateRequiredTitle": "اپ ڈیٹ ضروری ہے",
   "updateRequiredBody": "نیا ورژن دستیاب ہے۔ ایپ استعمال جاری رکھنے کے لیے براہ کرم اپ ڈیٹ کریں۔",
-  "updateNow": "اپ ڈیٹ کریں"
+  "updateNow": "اپ ڈیٹ کریں",
+  "prayerSound": "نماز کے وقت کی آواز",
+  "reminderSound": "یاد دہانی کی آواز",
+  "appDefaultSound": "ایپ کی طے شدہ آواز",
+  "soundPickFailed": "یہ آواز استعمال نہیں ہو سکی۔ براہ کرم کوئی اور منتخب کریں۔",
+  "prayerTimesAsList": "نماز کے اوقات فہرست میں دکھائیں",
+  "prayerTimesAsListSubtitle": "ہوم اسکرین پر محرابوں کی جگہ بڑی قطاریں"
 }

@@ -212,5 +212,11 @@
   "qiblaTab": "القبلة",
   "updateRequiredTitle": "التحديث مطلوب",
   "updateRequiredBody": "يتوفر إصدار جديد. يرجى التحديث لمتابعة استخدام التطبيق.",
-  "updateNow": "تحديث"
+  "updateNow": "تحديث",
+  "prayerSound": "صوت وقت الصلاة",
+  "reminderSound": "صوت التذكير",
+  "appDefaultSound": "صوت التطبيق الافتراضي",
+  "soundPickFailed": "تعذّر استخدام هذا الصوت. يرجى اختيار صوت آخر.",
+  "prayerTimesAsList": "عرض أوقات الصلاة كقائمة",
+  "prayerTimesAsListSubtitle": "صفوف كبيرة بدلاً من الأقواس في الشاشة الرئيسية"
 }

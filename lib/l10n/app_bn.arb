@@ -222,5 +222,11 @@
   "qiblaTab": "কিবলা",
   "updateRequiredTitle": "আপডেট প্রয়োজন",
   "updateRequiredBody": "নতুন সংস্করণ এসেছে। অ্যাপ ব্যবহার চালিয়ে যেতে অনুগ্রহ করে আপডেট করুন।",
-  "updateNow": "আপডেট করুন"
+  "updateNow": "আপডেট করুন",
+  "prayerSound": "নামাজের সময়ের শব্দ",
+  "reminderSound": "রিমাইন্ডারের শব্দ",
+  "appDefaultSound": "অ্যাপের ডিফল্ট শব্দ",
+  "soundPickFailed": "এই শব্দটি ব্যবহার করা যায়নি। অনুগ্রহ করে অন্যটি বেছে নিন।",
+  "prayerTimesAsList": "নামাজের সময় তালিকা আকারে দেখান",
+  "prayerTimesAsListSubtitle": "হোম স্ক্রিনে খিলানের বদলে বড় সারি"
 }

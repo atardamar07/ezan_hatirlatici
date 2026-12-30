@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import '../services/ad_service.dart';
 import '../services/notification_scheduler.dart';
+import '../services/notification_service.dart';
 import '../services/prayer_times_api.dart';
 import '../settings/notification_model.dart';
 import '../settings/widgets/notification_tile.dart';
@@ -33,6 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<PrayerNotificationSetting> _prayerSettings = [];
   double _quietHoursDuration = 6;
   int _preAlertMinutes = 10;
+  bool _prayerTimesAsList = false;
   int _method = PrayerTimesApi.diyanetMethodId;
   bool _showAdPrivacyOptions = false;
   bool _locationReady = false;
@@ -121,6 +123,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _quietHoursDuration = savedQuietHours ?? _quietHoursDuration;
       _preAlertMinutes = savedPreAlert ?? _preAlertMinutes;
       _method = prefs.getInt('calculationMethod') ?? _method;
+      _prayerTimesAsList = prefs.getBool('prayerTimesAsList') ?? false;
     });
   }
 
@@ -252,6 +255,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _preAlertMinutes = value);
     await _saveNotificationPreferences();
     NotificationScheduler().scheduleAllPrayerNotifications();
+  }
+
+  Future<void> _setPrayerTimesAsList(bool value) async {
+    setState(() => _prayerTimesAsList = value);
+    await (await SharedPreferences.getInstance()).setBool('prayerTimesAsList', value);
+  }
+
+  Future<void> _pickSound(bool adhan) async {
+    try {
+      if (!await NotificationService.pickSound(adhan: adhan)) return;
+    } catch (e) {
+      debugPrint('Sound could not be set: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.soundPickFailed)));
+      return;
+    }
+    if (mounted) setState(() {});
+    NotificationScheduler().scheduleAllPrayerNotifications();
+  }
+
+  Future<void> _resetSound(bool adhan) async {
+    await NotificationService.resetSound(adhan: adhan);
+    if (mounted) setState(() {});
+    NotificationScheduler().scheduleAllPrayerNotifications();
+  }
+
+  Widget _buildSoundTile(AppLocalizations loc, {required bool adhan}) {
+    final custom = NotificationService.customSounds[adhan];
+    return ListTile(
+      leading: Icon(adhan ? Icons.music_note_outlined : Icons.alarm),
+      title: Text(adhan ? loc.prayerSound : loc.reminderSound),
+      subtitle: Text(custom?.name ?? loc.appDefaultSound),
+      trailing: custom == null
+          ? const Icon(Icons.chevron_right)
+          : IconButton(
+              icon: const Icon(Icons.restart_alt),
+              tooltip: loc.appDefaultSound,
+              onPressed: () => _resetSound(adhan),
+            ),
+      onTap: () => _pickSound(adhan),
+    );
   }
 
   Widget _buildValueBadge(String label) {
@@ -467,6 +512,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                 ),
+                // Ses seçici Android'in sistem ekranı
+                if (Platform.isAndroid) ...[
+                  const Divider(height: 1),
+                  _buildSoundTile(loc, adhan: true),
+                  const Divider(height: 1),
+                  _buildSoundTile(loc, adhan: false),
+                ],
               ],
             ),
           ),
@@ -495,6 +547,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.dark_mode,
                 ),
               ],
+            ),
+          ),
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: SwitchListTile(
+              secondary: const Icon(Icons.view_list_outlined),
+              title: Text(loc.prayerTimesAsList),
+              subtitle: Text(loc.prayerTimesAsListSubtitle),
+              value: _prayerTimesAsList,
+              onChanged: _setPrayerTimesAsList,
             ),
           ),
           // GDPR: onay gereken bölgelerde kullanıcı reklam onayını buradan değiştirebilmeli

@@ -696,4 +696,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get updateNow => 'Perbarui';
+
+  @override
+  String get prayerSound => 'Suara waktu salat';
+
+  @override
+  String get reminderSound => 'Suara pengingat';
+
+  @override
+  String get appDefaultSound => 'Suara bawaan aplikasi';
+
+  @override
+  String get soundPickFailed => 'Suara ini tidak dapat digunakan. Silakan pilih yang lain.';
+
+  @override
+  String get prayerTimesAsList => 'Tampilkan waktu salat sebagai daftar';
+
+  @override
+  String get prayerTimesAsListSubtitle => 'Baris besar sebagai ganti lengkungan di layar utama';
 }

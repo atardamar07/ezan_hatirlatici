@@ -222,5 +222,11 @@
   "qiblaTab": "Qibla",
   "updateRequiredTitle": "Atualização necessária",
   "updateRequiredBody": "Uma nova versão está disponível. Atualize para continuar usando o app.",
-  "updateNow": "Atualizar"
+  "updateNow": "Atualizar",
+  "prayerSound": "Som do horário de oração",
+  "reminderSound": "Som do lembrete",
+  "appDefaultSound": "Som padrão do app",
+  "soundPickFailed": "Não foi possível usar este som. Escolha outro.",
+  "prayerTimesAsList": "Mostrar horários em lista",
+  "prayerTimesAsListSubtitle": "Linhas grandes em vez de arcos na tela inicial"
 }

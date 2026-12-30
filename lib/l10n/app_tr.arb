@@ -221,5 +221,11 @@
   "qiblaTab": "Kıble",
   "updateRequiredTitle": "Güncelleme gerekli",
   "updateRequiredBody": "Yeni sürüm hazır. Uygulamayı kullanmaya devam etmek için lütfen güncelleyin.",
-  "updateNow": "Güncelle"
+  "updateNow": "Güncelle",
+  "prayerSound": "Vakit bildirimi sesi",
+  "reminderSound": "Hatırlatma sesi",
+  "appDefaultSound": "Uygulamanın sesi",
+  "soundPickFailed": "Bu ses kullanılamadı. Lütfen başka bir ses seçin.",
+  "prayerTimesAsList": "Vakitleri liste olarak göster",
+  "prayerTimesAsListSubtitle": "Ana ekranda kemerler yerine büyük satırlar"
 }

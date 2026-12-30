@@ -267,7 +267,8 @@ class ArcadeTimes extends StatelessWidget {
                 children: [
                   FittedBox(
                     child: Text(
-                      items[i].$2,
+                      items[i].$2.replaceFirst(' ', '\n'), // ÖÖ/ÖS alt satırda
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: Avlu.display,
                         fontSize: 18,

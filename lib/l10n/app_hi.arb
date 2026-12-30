@@ -222,5 +222,11 @@
   "qiblaTab": "क़िबला",
   "updateRequiredTitle": "अपडेट ज़रूरी है",
   "updateRequiredBody": "नया वर्शन उपलब्ध है। ऐप इस्तेमाल करते रहने के लिए कृपया अपडेट करें।",
-  "updateNow": "अपडेट करें"
+  "updateNow": "अपडेट करें",
+  "prayerSound": "नमाज़ के समय की ध्वनि",
+  "reminderSound": "रिमाइंडर की ध्वनि",
+  "appDefaultSound": "ऐप की डिफ़ॉल्ट ध्वनि",
+  "soundPickFailed": "इस ध्वनि का उपयोग नहीं हो सका। कृपया दूसरी चुनें।",
+  "prayerTimesAsList": "नमाज़ के समय सूची में दिखाएँ",
+  "prayerTimesAsListSubtitle": "होम स्क्रीन पर मेहराबों की जगह बड़ी पंक्तियाँ"
 }

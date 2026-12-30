@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -19,6 +21,84 @@ class NotificationService {
   static const _reminderChannelName = 'Namaz Hatırlatıcıları';
   static const _reminderChannelDescription =
       'Vakitten önceki hatırlatmalar (normal bildirim sesi)';
+
+  static const _platform = MethodChannel('ezan_hatirlatici/platform');
+  static const _customChannelPrefix = 'custom_';
+
+  /// Kullanıcının telefonun bildirim seslerinden seçtikleri; seçilmediyse uygulamanın sesi çalar.
+  /// `true`: vakit bildirimi (sabah dahil), `false`: ön hatırlatma
+  static final customSounds = <bool, ({String uri, String name})>{};
+
+  static String _soundKey(bool adhan) => adhan ? 'prayerSound' : 'reminderSound';
+
+  // Android 8+ kanalın sesi sonradan değişmez: her ses kendi kanalını alır
+  static String _customChannelId(bool adhan) =>
+      '$_customChannelPrefix${_soundKey(adhan)}_${customSounds[adhan]!.uri}';
+
+  static AndroidFlutterLocalNotificationsPlugin? get _android => flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  static Future<void> _createCustomChannel(bool adhan) async {
+    await _android?.createNotificationChannel(AndroidNotificationChannel(
+      _customChannelId(adhan),
+      adhan ? _adhanChannel(false).$2 : _reminderChannelName,
+      description: customSounds[adhan]!.name,
+      importance: adhan ? Importance.max : Importance.high,
+      sound: UriAndroidNotificationSound(customSounds[adhan]!.uri),
+    ));
+  }
+
+  static Future<void> _loadCustomSounds() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final adhan in [true, false]) {
+      final saved = prefs.getStringList(_soundKey(adhan));
+      if (saved == null || saved.length != 2) continue;
+      customSounds[adhan] = (uri: saved[0], name: saved[1]);
+      try {
+        await _createCustomChannel(adhan);
+      } catch (e) {
+        // Ses artık yok ya da okunamıyor (ör. yeni telefona yedekten dönüldü): uygulamanın sesine dön
+        debugPrint('Custom sound unavailable: $e');
+        await resetSound(adhan: adhan);
+      }
+    }
+  }
+
+  /// Telefonun bildirim sesi listesini açar. Vazgeçilirse false; ses kullanılamazsa hata fırlatır.
+  /// Yeni sesin çalması için ardından bildirimler yeniden planlanmalı.
+  static Future<bool> pickSound({required bool adhan}) async {
+    final previous = customSounds[adhan];
+    final picked = await _platform
+        .invokeMapMethod<String, String>('pickNotificationSound', {'current': previous?.uri});
+    if (picked == null) return false;
+
+    customSounds[adhan] = (uri: picked['uri']!, name: picked['name']!);
+    try {
+      await _createCustomChannel(adhan);
+    } catch (_) {
+      previous == null ? customSounds.remove(adhan) : customSounds[adhan] = previous;
+      rethrow;
+    }
+    await (await SharedPreferences.getInstance())
+        .setStringList(_soundKey(adhan), [picked['uri']!, picked['name']!]);
+    return true;
+  }
+
+  static Future<void> resetSound({required bool adhan}) async {
+    customSounds.remove(adhan);
+    await (await SharedPreferences.getInstance()).remove(_soundKey(adhan));
+  }
+
+  /// Artık kullanılmayan ses kanallarını siler. Yalnızca yeni plan kurulduktan sonra çağrılır;
+  /// internet yokken eski plan eski kanalla çalmaya devam eder.
+  static Future<void> deleteUnusedSoundChannels() async {
+    final used = {for (final adhan in customSounds.keys) _customChannelId(adhan)};
+    for (final channel in await _android?.getNotificationChannels() ?? const <AndroidNotificationChannel>[]) {
+      if (channel.id.startsWith(_customChannelPrefix) && !used.contains(channel.id)) {
+        await _android?.deleteNotificationChannel(channel.id);
+      }
+    }
+  }
 
   static Future<void> initialize() async {
     const AndroidInitializationSettings androidSettings =
@@ -70,6 +150,7 @@ class NotificationService {
         description: _reminderChannelDescription,
         importance: Importance.high,
       ));
+      await _loadCustomSounds();
       debugPrint('📢 Notification channels created');
     }
   }
@@ -177,6 +258,21 @@ class NotificationService {
   }
 
   static NotificationDetails _buildNotificationDetails({bool adhan = true, bool fajr = false}) {
+    final custom = customSounds[adhan];
+    if (custom != null) {
+      return NotificationDetails(
+        android: AndroidNotificationDetails(
+          _customChannelId(adhan),
+          adhan ? _adhanChannel(false).$2 : _reminderChannelName,
+          channelDescription: custom.name,
+          importance: adhan ? Importance.max : Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+          sound: UriAndroidNotificationSound(custom.uri),
+        ),
+      );
+    }
+
     if (!adhan) {
       return const NotificationDetails(
         android: AndroidNotificationDetails(
